@@ -42,6 +42,14 @@ for (const width of [390, 1440]) {
     await page.goto("/planner");
     await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
 
+    if (width === 390) {
+      // Compact browsing uses simple marks; the full layout retains reviewed artwork.
+      await expect(page.locator(".planting-row .planner-compact-row-mark")).toHaveCount(2);
+      await page.getByRole("button", { name: /^More/ }).click();
+      await page.getByRole("button", { name: /Desktop/ }).click();
+      await expect(page.locator(".gv-app")).toHaveAttribute("data-device-layout", "desktop");
+    }
+
     for (const [crop, filename] of [
       ["Amaranth", "amaranth-garnet-red.png"],
       ["Chilli", "aji-cristal-chilli-seeds-10-seeds.png"],

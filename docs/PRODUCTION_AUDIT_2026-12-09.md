@@ -27,3 +27,9 @@ Seasonal generation was enabled when cloud loading failed and a read-only sample
 - Reconcile legacy test selectors and workflows with current More button, mobile Tools mode, rotation field commit-on-blur, and compact rendering; keep behavioural assertions and verify actual user workflows.
 - Run full suite again; investigate every remaining failure, distinguish real regressions from changed interactions. Do not declare success from targeted tests alone.
 - Resolve/review phone 3D framing/fog and clipped controls; inspect screenshots and test actual live loaded garden across viewports. Merge only after required checks pass and verify deployment afterward.
+
+## Continuation checkpoint
+- Restored the Today entry in More at widths ≤760px (the title-bar entry was hidden by the responsive design). No duplicate visible entries on wide screens. The records/drawing-tools scenario now uses More on phones and the visible Today tab elsewhere; all four viewport projects passed, with screenshots of the Today drawer inspected and no horizontal overflow or captured browser errors.
+- Structure rotation test now commits the actual degrees field using Enter. Mobile structure placement closes the catalogue to expose the map, then reopens the inspector to edit; the phone rerun passed, and desktop/laptop/tablet passed before this narrow-only adjustment.
+- Generated icon test checks two compact marks on phones, switches through More to the full desktop layout and checks both approved PNGs and containment. 12/12 tests passed. Existing detailed icon assertions retained.
+- Local lint and production build passed (two pre-existing image warnings plus a temporary local Playwright-config warning; no temporary config shipped). Full CI still required before merging. The remaining legacy phone scenarios need individual verification; do not mark step 01 finished or deploy the draft prematurely.

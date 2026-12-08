@@ -704,3 +704,6 @@ ESLint reported two existing icon-gallery warnings. User feedback is pending.
 - Bed season results compare current plan dates with recorded sowing, transplanting and first harvest. They include dated seasonal yields and photos from bed, crop and harvest attachments. Historical crops retain their actual records even if their planned dates are absent.
 - Records and media use the selected garden for reads and protected writes. The end-to-end scenario tests two named gardens, denied cross-garden reads, a real isolated photo upload and preview, date recovery, seasonal filtering and a photo taken across the NZ season boundary. Screenshots are captured as `review-recovery.png` and `season-results.png`.
 - User feedback pending.
+
+## Production audit AD-01 — 9 December 2026
+- Restored Today within the More menu on narrow screens, using the existing menu styling and calendar drawer. The desktop title-bar entry remains unchanged. Before: the phone records scenario could not locate Today. After: the Today drawer opened successfully in all four standard viewport projects and screenshots were reviewed. User feedback pending.
