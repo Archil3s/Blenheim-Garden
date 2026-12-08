@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 import { fixture } from "./helpers/fixture";
 
@@ -10,6 +11,7 @@ test("reference layout keeps catalogues and report tabs usable", async ({ page }
   } }));
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Structures$/ }) }).click();
   await expect(page.locator(".gv-context")).toContainText("Garden Objects");
   await expect(page.locator(".gv-structure-list > button").first()).toBeVisible();

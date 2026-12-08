@@ -9,3 +9,13 @@ export async function openPlannerTools(page: Page) {
     await expect(tools).toHaveAttribute("aria-expanded", "true");
   }
 }
+
+/** Full artwork and exact symbol geometry are intentionally a desktop-layout feature. */
+export async function openDetailedPlanner(page: Page) {
+  await expect(page.locator(".gv-app")).toHaveAttribute("data-device-layout", /^(mobile|desktop)$/);
+  if (await page.locator(".gv-app").getAttribute("data-device-layout") === "mobile") {
+    await page.getByRole("button", { name: /^More/ }).click();
+    await page.getByRole("button", { name: /Desktop/ }).click();
+    await expect(page.locator(".gv-app")).toHaveAttribute("data-device-layout", "desktop");
+  }
+}

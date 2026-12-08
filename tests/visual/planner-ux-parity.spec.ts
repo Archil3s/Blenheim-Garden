@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test, type Page } from "@playwright/test";
 import { fixture } from "./helpers/fixture";
 import { pastePlanSelection } from "../../lib/garden/selection-clipboard";
@@ -83,6 +84,7 @@ test("workspace tabs remain switchable and plan-wide notes save through protecte
 test("plant favourites, source facts and advanced filters work without editing the plan", async ({ page }, info) => {
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan: fixture, gardens: [], body: "", notes: [], beds: [], items: [] } }));
   await page.goto("/planner");
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Plants$/ }) }).click();
   await page.getByRole("button", { name: "Favorite Carrot", exact: true }).click();
   await page.getByRole("checkbox", { name: "Favorites", exact: true }).check();

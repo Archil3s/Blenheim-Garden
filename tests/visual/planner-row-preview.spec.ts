@@ -1,3 +1,4 @@
+import { openDetailedPlanner } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 import { rowPlantCount, rowSymbolPositions } from "../../lib/garden/row-layout";
 import { rowPlants } from "../../lib/garden/plan-editing";
@@ -79,6 +80,7 @@ test("Plants tool places a single plant or a row and existing rows show more tha
   plan.rows.push({ id: "long-row", crop: "Carrot", cropIcon: "", variety: "Nantes", spacingCm: 25, x1: 50, y1: 800, x2: 800, y2: 800, count: 31 });
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan, gardens: [], body: "", beds: [], items: [], notes: [], harvests: [] } }));
   await page.goto("/planner");
+  await openDetailedPlanner(page);
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
   await expect(page.locator('.planting-row[data-crop="Carrot"] .row-dots i')).toHaveCount(31);
   const chooseTomato = async () => {

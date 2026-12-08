@@ -108,6 +108,7 @@ test("PDF and blank templates are undoable, backed up and persist only through e
   expect(writes).toBe(0);
   const backup = await page.evaluate(() => JSON.parse(localStorage.getItem("garden-before-blank-template:blenheim-garden")!));
   expect(backup.beds).toHaveLength(23);
+  await openPlannerTools(page);
   await page.locator('.gv-quickbar button[title^="Undo"]').click();
   await expect(page.locator(".plan-bed")).toHaveCount(23);
   await page.reload();
@@ -136,6 +137,7 @@ test("garden size edits retain physical geometry, reject clipping and undo", asy
   await dialog.getByRole("button", { name: "Apply size" }).click(); await expect(dialog.getByRole("alert")).toBeVisible();
   await page.screenshot({ path: info.outputPath("garden-size-validation.png") });
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await openPlannerTools(page);
   await page.locator('.gv-quickbar button[title^="Undo"]').click();
   expect(await page.locator(".garden-canvas").evaluate(el => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight])).toEqual([900, 1080]);
 });
@@ -150,6 +152,7 @@ test("catalogue has one scroll surface and pinned search while map dragging stay
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 40, y - 35, { steps: 5 }); await page.mouse.up();
   expect((await canvas.boundingBox())!.x - before.x).toBeCloseTo(-40, 0);
   expect((await canvas.boundingBox())!.y - before.y).toBeCloseTo(-35, 0);
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Plants$/ }) }).click();
   await page.getByRole("button", { name: "Expand drawing tools", exact: true }).click();
   await page.getByLabel(/Full plant catalogue/).check();

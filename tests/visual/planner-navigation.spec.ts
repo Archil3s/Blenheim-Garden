@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 
 const empty = { beds: [], plantingAreas: [], rows: [], objects: [] };
@@ -35,6 +36,7 @@ test("wheel zoom anchors the cursor, pan leaves the plan unchanged and Fit resto
   expect(Math.abs(fitted.x - initial.x)).toBeLessThan(3);
   expect(Math.abs(fitted.y - initial.y)).toBeLessThan(3);
   await page.screenshot({ path: info.outputPath("friendly-navigation.png") });
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Select$/ }) }).click();
   await expect(page.getByRole("heading", { name: "What would you like to add?" })).toBeVisible();
   await expect(page.locator(".gv-advanced-layout-toggle")).toHaveCount(0);
@@ -50,6 +52,7 @@ test("named blank gardens offer a starter bed and catalogues without reference d
   await page.getByRole("button", { name: "Add a 1.2 × 2.4 m bed" }).click();
   await expect(page.locator(".plan-bed")).toHaveCount(1);
   await expect(page.locator(".gv-stage > .planner-start-panel")).toHaveCount(0);
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Plants$/ }) }).click();
   await page.getByPlaceholder("Plant or variety").fill("Zucchini");
   await expect(page.locator('.gv-plant-list > button[data-crop="Zucchini"]')).toBeVisible();
@@ -60,6 +63,8 @@ test("two-finger pinch cancels drawing and keyboard shortcuts reset zoom", async
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
   const canvas = page.locator(".garden-canvas");
+  await openPlannerTools(page);
+  await page.getByRole("button", { name: /^Fit garden/ }).click();
   const rect = (await canvas.boundingBox())!;
   const stage = (await page.locator(".gv-stage-scroll").boundingBox())!;
   const x = Math.max(stage.x + 50, rect.x + rect.width / 2), y = stage.y + stage.height / 2;

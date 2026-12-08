@@ -1,4 +1,4 @@
-import { openPlannerTools } from "./helpers/planner-tools";
+import { openDetailedPlanner, openPlannerTools } from "./helpers/planner-tools";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { fixture } from "./helpers/fixture";
 
@@ -71,6 +71,7 @@ test("garden fits; counts remain intact through selection and zoom", async ({ pa
   expect((await page.locator(".gv-selection-panel dl").boundingBox())!.height).toBeGreaterThan(70);
   await capture(page, testInfo, "selected-bed");
   await page.getByRole("button", { name: "Close inspector" }).click();
+  await openDetailedPlanner(page);
   for (let i = 0; i < 9; i++) await page.getByRole("button", { name: "Zoom in", exact: true }).click();
   expect(await page.locator(".planting-area-icons i").count()).toBeGreaterThan(50);
   await page.getByRole("button", { name: "Fit", exact: true }).click();
@@ -144,6 +145,7 @@ test("move, undo, redo, snap and named-garden isolation", async ({ page }) => {
   await page.mouse.up();
   const moved = await readPlan(page);
   expect(moved.objects).not.toEqual(original.objects);
+  await openPlannerTools(page);
   await page.locator('button[title^="Undo"]').click();
   expect((await readPlan(page)).objects).toEqual(original.objects);
   await page.locator('button[title^="Redo"]').click();

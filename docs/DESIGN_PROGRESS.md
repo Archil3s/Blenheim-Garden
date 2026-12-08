@@ -707,3 +707,6 @@ ESLint reported two existing icon-gallery warnings. User feedback is pending.
 
 ## Production audit AD-01 — 9 December 2026
 - Restored Today within the More menu on narrow screens, using the existing menu styling and calendar drawer. The desktop title-bar entry remains unchanged. Before: the phone records scenario could not locate Today. After: the Today drawer opened successfully in all four standard viewport projects and screenshots were reviewed. User feedback pending.
+
+## Production audit AD-02 — 9 December 2026
+- Expanded narrow-screen catalogue now pins its switcher and search while scrolling; compact browsing remains unchanged. Before screenshot showed only crop entries with no search; after screenshots show the search above the scrolling list. Catalogue browser test passed all four standard viewports. User feedback pending.
