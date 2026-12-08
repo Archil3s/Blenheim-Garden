@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { createMainGardenTemplate } from "../../lib/garden/main-garden-template";
 import { removeBedKeepingPlants } from "../../lib/garden/detach-bed-plants";
 import { rowPlants } from "../../lib/garden/plan-editing";
@@ -200,6 +201,7 @@ test("large PDF template renders in 3D and camera views fit its boundary", async
   await page.getByRole("button", { name: "Top", exact: true }).click();
   await page.screenshot({ path: info.outputPath("large-template-top.png") });
   await page.goto("/planner");
+  await openPlannerTools(page);
   await page.getByRole("button", { name: "3D", exact: true }).click();
   await expect(page.getByTestId("inline-3d-workspace")).toHaveAttribute("data-canvas-width", "3500");
   expect(errors).toEqual([]);

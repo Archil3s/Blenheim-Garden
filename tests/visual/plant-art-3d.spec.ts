@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 
 const crops = [
@@ -35,6 +36,7 @@ test("detailed plant art loads in inline and companion 3D", async ({ page, conte
     return route.fulfill({ json: { ok: true, beds: [], items: [], notes: [], harvests: [] } });
   });
   await page.goto("/planner");
+  await openPlannerTools(page);
   await page.getByRole("button", { name: "3D", exact: true }).click();
   const canvas = page.locator('[aria-label="Interactive 3D garden workspace"] canvas');
   await expect(canvas).toBeVisible();
@@ -53,6 +55,7 @@ test("detailed plant art loads in inline and companion 3D", async ({ page, conte
   await expect(canvas).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("button", { name: "2D", exact: true }).click();
+  await openPlannerTools(page);
   await page.getByRole("button", { name: "3D", exact: true }).click();
   await expect(canvas).toBeVisible();
   await page.goto("/3d");
