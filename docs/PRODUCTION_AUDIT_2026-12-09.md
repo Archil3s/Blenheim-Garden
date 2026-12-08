@@ -1,0 +1,29 @@
+# Step 01 — Production audit (9 December 2026 NZ)
+
+Status: **partially complete; release gate remains red**. Baseline main: `141727fdca3b3bc44d71165db1f7e4714985e762`.
+
+## Evidence
+- GitHub Build #547, Cloudflare deploy #273, design smoke #282 passed on baseline. Visual #401 failed: 390 passed, 47 failed (437 total). [Visual run](https://github.com/Archil3s/Blenheim-Garden/actions/runs/45526884652).
+- Read-only live HTTP checks returned 200 for homepage, planner, 3D, seedlings, progress and database status. Database status reported `ok: true`, `schemaReady: true`. Default garden GET returned 12 beds, 11 planting areas, 0 rows. No production writes performed.
+- Live browser initial screenshots at the four standard viewport sizes showed the loading state, not a verified loaded plan; do not infer missing beds from this. Browser screenshot check is incomplete for live data.
+- Local locked Bun 1.2.15 install, lint (0 errors, 2 existing image warnings), production build and type check passed. Standard browser download was blocked (403); alternative Chromium binary used only locally, no dependency added. Targeted seasonal generator test: 8/8 across 1920x1080, 1440x900, 1024x768 and 390x844. Screenshots inspected: desktop/laptop/tablet render the generated garden; phone perspective remains distant/foggy (pre-existing); toolbar scroll/clipping deserves review. No new baseline accepted.
+
+## Fix
+Seasonal generation was enabled when cloud loading failed and a read-only sample layout was shown; 2D could change while 3D remained empty because unavailable data is not published. Gate both the control and handler on a loaded plan. The existing 12-bed generator/3D assertion now uses a successful fixture, opens the actual mobile Tools interface, and a new regression asserts generation/save are disabled and no live plan is published on load failure. No production persistence or schema changed.
+
+## Outstanding PR triage
+| PR | Recommendation |
+|---|---|
+| #8 | Old planner UX draft; compare against current planner, do not merge wholesale. |
+| #13 | Old crop-picker polish; compare against current artwork/picker before deciding. |
+| #36, #42 | Older icon work; check assets/manifests against merged #55–58 and later artwork batches. |
+| #46 | Crop models/editor/tomato rows; inspect against current 3D editor, rebase and test if gaps remain. |
+| #49–51 | Stacked isolated 3D prototypes, retain for later visual review; do not merge out of order. |
+| #53 | Fertiliser/spray draft; retain for garden-care milestone, verify D1 and current selected-garden data model. |
+| #54 | Overlaps merged #55; compare remaining diff before closing or merging. |
+| Issue #44 | Open umbrella 3D upgrade; retain until acceptance criteria met. |
+
+## Remaining gates
+- Reconcile legacy test selectors and workflows with current More button, mobile Tools mode, rotation field commit-on-blur, and compact rendering; keep behavioural assertions and verify actual user workflows.
+- Run full suite again; investigate every remaining failure, distinguish real regressions from changed interactions. Do not declare success from targeted tests alone.
+- Resolve/review phone 3D framing/fog and clipped controls; inspect screenshots and test actual live loaded garden across viewports. Merge only after required checks pass and verify deployment afterward.

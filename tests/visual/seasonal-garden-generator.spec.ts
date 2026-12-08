@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fixture } from "./helpers/fixture";
 
 test.beforeEach(async ({ context }) => {
   await context.route("**/api/**", (route) =>
@@ -9,7 +10,10 @@ test.beforeEach(async ({ context }) => {
 test("generates a seasonal plan for the selected month and shows it in 3D", async ({
   page,
 }, testInfo) => {
+  await page.route("**/api/garden?*", route => route.fulfill({ json: { ok: true, plan: fixture } }));
   await page.goto("/planner");
+  await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  if (testInfo.project.name === "phone") await page.getByRole("button", { name: "Tools", exact: true }).click();
   await page.getByLabel("Planning month").selectOption("Nov");
 
   const generate = page.getByRole("button", {
@@ -41,4 +45,13 @@ test("generates a seasonal plan for the selected month and shows it in 3D", asyn
     path: testInfo.outputPath("november-seasonal-garden-3d.png"),
     fullPage: true,
   });
+});
+
+test("unavailable garden cannot generate a replacement draft", async ({ page }, testInfo) => {
+  await page.goto("/planner");
+  await expect(page.locator(".planner-load-notice")).toContainText("Could not load the saved garden");
+  if (testInfo.project.name === "phone") await page.getByRole("button", { name: "Tools", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Generate seasonal garden" })).toBeDisabled();
+  await expect(page.locator(".gv-save")).toBeDisabled();
+  expect(await page.evaluate(() => localStorage.getItem("blenheim-garden-live-plan"))).toBeNull();
 });
