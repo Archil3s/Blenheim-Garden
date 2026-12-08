@@ -583,6 +583,9 @@
   .gv-app.reference-planner.gv-device-mobile[data-tools-expanded=true]:not(.gv-view-3d) .gv-context {
     max-height: min(72dvh, 100%) !important;
   }
+  .gv-app.reference-planner.gv-device-mobile[data-mobile-tools=true][data-tools-expanded=false]:not(.gv-view-3d) .gv-context[data-catalogue=true] {
+    max-height: min(34dvh, 300px) !important;
+  }
   .reference-planner.gv-device-mobile .gv-desktop-inspector-title { display: none; }
   .reference-planner.gv-device-mobile .gv-phone-inspector-title { display: inline; }
   .reference-planner.gv-device-mobile .gv-context-content {

@@ -264,9 +264,11 @@ test("nested beds can be drawn, locked and removed without deleting their plants
   await gardenMenu(page);
   await page.getByRole("button", { name: "2023 PDF base template" }).click();
   const outer = page.locator(".plan-bed").filter({ has: page.locator(".gv-v4-bed-title", { hasText: /^Bed 1$/ }) });
-  const box = (await outer.boundingBox())!;
+  await openPlannerTools(page);
   await page.locator(".gv-rail").getByRole("button", { name: "Bed", exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   const current = (await outer.boundingBox())!;
+  const box = current;
   await page.mouse.move(current.x + box.width * .2, current.y + box.height * .25);
   await page.mouse.down();
   await page.mouse.move(current.x + box.width * .7, current.y + box.height * .75, { steps: 5 });
@@ -298,6 +300,7 @@ test("nested beds can be drawn, locked and removed without deleting their plants
   await expect(page.locator(".plan-bed")).toHaveCount(23);
   await expect(page.locator(".planting-row[data-crop=Raspberry]")).toHaveCount(3);
 
+  await openPlannerTools(page);
   await page.locator('.gv-quickbar button[title^="Undo"]').click();
   await pickBed("Bed 2 · raspberries");
   await page.keyboard.press("Delete");

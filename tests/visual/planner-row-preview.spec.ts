@@ -1,4 +1,4 @@
-import { openDetailedPlanner } from "./helpers/planner-tools";
+import { openDetailedPlanner, openPlannerTools } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 import { rowPlantCount, rowSymbolPositions } from "../../lib/garden/row-layout";
 import { rowPlants } from "../../lib/garden/plan-editing";
@@ -25,9 +25,11 @@ test("pumpkin icons and count grow during drag and remain after release", async 
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan: empty, gardens: [], body: "", beds: [], items: [], notes: [], harvests: [] } }));
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Rows$/ }) }).click();
   await page.locator('.gv-plant-list > button[data-crop="Pumpkin"]').click();
   await page.getByLabel("Plant spacing (cm)").fill("90");
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   const canvas = (await page.locator(".garden-canvas").boundingBox())!;
   const zoom = canvas.width / 900;
   const x = canvas.x + 100 * zoom, y = canvas.y + 560 * zoom;
@@ -61,6 +63,7 @@ test("touch drawing tools stay compact and expand on demand even on wide screens
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan: empty, gardens: [], body: "", beds: [], items: [], notes: [], harvests: [] } }));
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Plants$/ }) }).click();
   const panel = page.locator(".gv-context");
   const compact = (await panel.boundingBox())!;

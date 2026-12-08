@@ -710,3 +710,6 @@ ESLint reported two existing icon-gallery warnings. User feedback is pending.
 
 ## Production audit AD-02 — 9 December 2026
 - Expanded narrow-screen catalogue now pins its switcher and search while scrolling; compact browsing remains unchanged. Before screenshot showed only crop entries with no search; after screenshots show the search above the scrolling list. Catalogue browser test passed all four standard viewports. User feedback pending.
+
+## Production audit AD-03 — 9 December 2026
+- Restored compact mobile drawing catalogue height without changing expanded or normal browse mode. Before: compact and expanded panels occupied the same height. After: four viewport screenshots reviewed and compact/expanded plus pinned catalogue tests passed 8/8. User feedback pending.
