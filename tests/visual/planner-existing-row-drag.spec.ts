@@ -1,3 +1,4 @@
+import { openDetailedPlanner } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 import type { PlannerPlan, PlannerRow } from "../../lib/garden/planner-plan";
 import { resizePlantingRow } from "../../lib/garden/row-layout";
@@ -31,7 +32,9 @@ test("existing one-plant row multiplies during endpoint drag, undo and protected
   });
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  await openDetailedPlanner(page);
   await page.locator(".planting-row .row-dots i").click();
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   const canvas = (await page.locator(".garden-canvas").boundingBox())!;
   const scale = canvas.width / 900;
   const handle = (await page.locator(".planting-row .line-handle.end").boundingBox())!;
@@ -70,6 +73,7 @@ test("dragging is stable across origin shifts and cancellation restores exact pl
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan, gardens: [], body: "", beds: [], items: [], notes: [], harvests: [] } }));
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  await openDetailedPlanner(page);
   const element = (await page.locator(".planting-row").boundingBox())!;
   const x = element.x + element.width / 2, y = element.y + element.height / 2;
   await page.mouse.move(x, y); await page.mouse.down();
@@ -93,8 +97,10 @@ test("dragging is stable across origin shifts and cancellation restores exact pl
   await page.locator(".plan-bed").dispatchEvent("pointerdown", { pointerId: 911, pointerType: "mouse", button: 0, buttons: 1, bubbles: true });
   await expect(page.locator(".gv-app")).toHaveAttribute("data-interacting", "false");
   await expect(page.locator(".draft-planting-row")).toHaveCount(0);
+  if (page.viewportSize()!.width <= 760 && await page.locator(".gv-context").isVisible()) await page.getByRole("button", { name: "Close inspector" }).click();
   await page.locator(".planting-row").click();
   await page.getByLabel("Spacing (cm)", { exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   let bounds = (await page.locator(".planting-row").boundingBox())!;
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
@@ -104,6 +110,7 @@ test("dragging is stable across origin shifts and cancellation restores exact pl
   expect(await read()).not.toEqual(plan.rows[0]);
   await page.keyboard.press("Control+z");
   await expect.poll(read).toEqual(plan.rows[0]);
+  if (page.viewportSize()!.width <= 760 && await page.locator(".gv-context").isVisible()) await page.getByRole("button", { name: "Close inspector" }).click();
   bounds = (await page.locator(".planting-row").boundingBox())!;
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();

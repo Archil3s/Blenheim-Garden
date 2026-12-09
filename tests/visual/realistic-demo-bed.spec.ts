@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 
 const emptyPlan = {
@@ -65,6 +66,7 @@ test("real-scale demonstration bed renders in the planner 3D view", async ({
   });
 
   await page.goto("/planner");
+  await openPlannerTools(page);
   await page.getByRole("button", { name: "3D", exact: true }).click();
   await page.getByRole("button", { name: "Demo bed", exact: true }).click();
 

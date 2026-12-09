@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 import { fixture } from "./helpers/fixture";
 
@@ -35,13 +36,15 @@ for (const layout of ["desktop", "mobile"] as const) {
     await page.screenshot({ path: info.outputPath(`scale-${layout}-selected.png`) });
     await page.getByRole("button", { name: "Close inspector", exact: true }).click();
     expect(await settledScale()).toBe(original);
+    await openPlannerTools(page);
+    const editingScale = await settledScale();
     await page.locator('.gv-rail button').filter({ has: page.locator('small', { hasText: /^Plants$/ }) }).click();
-    expect(await settledScale()).toBe(original);
+    expect(await settledScale()).toBe(editingScale);
     await page.locator('.gv-plant-list > button[data-crop="Pumpkin"]').click();
-    expect(await settledScale()).toBe(original);
+    expect(await settledScale()).toBe(editingScale);
     await page.getByRole("button", { name: "Zoom in", exact: true }).click();
     const manual = await settledScale();
-    expect(manual).toBeGreaterThan(original);
+    expect(manual).toBeGreaterThan(editingScale);
     await page.getByRole("button", { name: "Close inspector", exact: true }).click();
     expect(await settledScale()).toBe(manual);
     await page.getByRole("button", { name: "Fit", exact: true }).click();

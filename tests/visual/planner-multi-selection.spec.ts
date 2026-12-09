@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 import type { PlannerPlan } from "../../lib/garden/planner-plan";
 import { canonicalSelection, moveSelection, pasteGroup, selectInBox, selectionBounds, type PlanSelection } from "../../lib/garden/multi-selection";
@@ -40,6 +41,7 @@ test("box selection moves, copies, cuts and undoes mixed items together", async 
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan: fixture, gardens: [], body: "", beds: [], items: [], notes: [], harvests: [] } }));
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  await openPlannerTools(page);
   await page.getByRole("button", { name: "Box selection", exact: true }).click();
   const canvas = page.locator(".garden-canvas");
   const rect = (await canvas.boundingBox())!;
@@ -102,6 +104,7 @@ test("modifier selection toggles items and follows the visible layer", async ({ 
   await expect(page.getByRole("heading", { name: "2 items selected" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".garden-canvas .selected")).toHaveCount(0);
+  await openPlannerTools(page);
   await page.getByLabel("Drawing layers", { exact: true }).selectOption("structures");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Control+a");

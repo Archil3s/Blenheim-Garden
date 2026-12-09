@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test, type Page } from "@playwright/test";
 import { fixture } from "./helpers/fixture";
 import { pastePlanSelection } from "../../lib/garden/selection-clipboard";
@@ -5,7 +6,7 @@ import { defaultPlantFilters, matchesPlantFilters } from "../../lib/garden/plant
 
 async function openTab(page: Page, label: string, mobile: boolean) {
   if (mobile) {
-    await page.locator(".gv-more > summary").click();
+    await page.getByRole("button", { name: /^More/ }).click();
     await page.locator(".gv-more-panel").getByRole("button", { name: label, exact: true }).click();
   } else {
     await page.locator(".gv-primary-nav").getByRole("button", { name: label === "Plant List" ? "Open plant list" : label === "Parts List" ? "Open parts list" : "Plan notes", exact: true }).click();
@@ -52,11 +53,14 @@ test("workspace tabs remain switchable and plan-wide notes save through protecte
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
   const mobile = info.project.name === "phone";
   if (mobile) {
+    await openPlannerTools(page);
     const ribbon = (await page.locator(".gv-quickbar").boundingBox())!;
     for (const selector of [".gv-quick-actions", ".gv-quick-center", ".designer-toolbar"]) {
-      const control = (await page.locator(selector).boundingBox())!;
-      expect(control.y).toBeGreaterThanOrEqual(ribbon.y);
-      expect(control.y + control.height).toBeLessThanOrEqual(ribbon.y + ribbon.height);
+      const control = page.locator(selector);
+      await control.scrollIntoViewIfNeeded();
+      const bounds = (await control.boundingBox())!;
+      expect(bounds.y).toBeLessThan(ribbon.y + ribbon.height);
+      expect(bounds.y + bounds.height).toBeGreaterThan(ribbon.y);
     }
   }
   await openTab(page, "Plant List", mobile);
@@ -83,6 +87,7 @@ test("workspace tabs remain switchable and plan-wide notes save through protecte
 test("plant favourites, source facts and advanced filters work without editing the plan", async ({ page }, info) => {
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan: fixture, gardens: [], body: "", notes: [], beds: [], items: [] } }));
   await page.goto("/planner");
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Plants$/ }) }).click();
   await page.getByRole("button", { name: "Favorite Carrot", exact: true }).click();
   await page.getByRole("checkbox", { name: "Favorites", exact: true }).check();

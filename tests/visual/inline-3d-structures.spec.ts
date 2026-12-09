@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test, type Page } from "@playwright/test";
 
 const savedPlan = {
@@ -51,6 +52,7 @@ test.beforeEach(async ({ context }) => {
 
 test("saved structures render and can be inspected in the planner 3D view", async ({ page }, testInfo) => {
   await page.goto("/planner");
+  await openPlannerTools(page);
   await page.getByRole("button", { name: "3D", exact: true }).click();
   await expect(page.getByTestId("inline-3d-workspace")).toBeVisible();
   await expect(page.getByText("3D simulator needs WebGL2", { exact: false })).toHaveCount(0);

@@ -583,6 +583,9 @@
   .gv-app.reference-planner.gv-device-mobile[data-tools-expanded=true]:not(.gv-view-3d) .gv-context {
     max-height: min(72dvh, 100%) !important;
   }
+  .gv-app.reference-planner.gv-device-mobile[data-mobile-tools=true][data-tools-expanded=false]:not(.gv-view-3d) .gv-context[data-catalogue=true] {
+    max-height: min(34dvh, 300px) !important;
+  }
   .reference-planner.gv-device-mobile .gv-desktop-inspector-title { display: none; }
   .reference-planner.gv-device-mobile .gv-phone-inspector-title { display: inline; }
   .reference-planner.gv-device-mobile .gv-context-content {
@@ -607,6 +610,15 @@
   .reference-planner.gv-device-mobile .gv-context[data-catalogue=true] :is(.gv-filters, .catalogue-switcher) {
     position: static;
   }
+  .reference-planner.gv-device-mobile[data-tools-expanded=true] .gv-context[data-catalogue=true] .catalogue-switcher {
+    position: sticky;
+    top: 0;
+  }
+  .reference-planner.gv-device-mobile[data-tools-expanded=true] .gv-context[data-catalogue=true] .gv-filters,
+  .reference-planner.gv-device-mobile[data-tools-expanded=true] .gv-context[data-catalogue=true] .gv-catalogue-options:has(input[placeholder="Object name"]) {
+    position: sticky;
+    top: 59px;
+  }
   .reference-planner.gv-device-mobile .gv-context[data-catalogue=true] .gv-filters :is(input, select) {
     min-height: 44px !important;
     font-size: 16px;
@@ -614,7 +626,7 @@
   .reference-planner.gv-device-mobile .gv-context[data-catalogue=true] .gv-context-content {
     scroll-padding-top: 12px;
   }
-  .reference-planner.gv-device-mobile .gv-context[data-catalogue=true] .gv-catalogue-options:has(input[placeholder="Object name"]) {
+  .reference-planner.gv-device-mobile:not([data-tools-expanded=true]) .gv-context[data-catalogue=true] .gv-catalogue-options:has(input[placeholder="Object name"]) {
     top: 0;
   }
   .reference-planner.gv-device-mobile .gv-context[data-catalogue=true] .gv-plant-list:has(.plant-entry-actions) > button {

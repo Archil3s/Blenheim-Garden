@@ -1,3 +1,4 @@
+import { openDetailedPlanner } from "./helpers/planner-tools";
 import { expect, test, type Page } from "@playwright/test";
 import { fixture } from "./helpers/fixture";
 
@@ -15,6 +16,7 @@ test("original plant dimensions remain proportional to centimetre rulers through
     ok: true, plan, gardens: [{ id: "blenheim-garden", name: "Blenheim Garden", year: 2026 }], beds: [], items: [], notes: [], harvests: [],
   } }));
   await page.goto("/planner");
+  await openDetailedPlanner(page);
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
   const beds = await page.locator(".plan-bed").evaluateAll((els) => els.map((el) => el.getAttribute("style")));
   const check = async () => {

@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { createMainGardenTemplate } from "../../lib/garden/main-garden-template";
 import { removeBedKeepingPlants } from "../../lib/garden/detach-bed-plants";
 import { rowPlants } from "../../lib/garden/plan-editing";
@@ -107,6 +108,7 @@ test("PDF and blank templates are undoable, backed up and persist only through e
   expect(writes).toBe(0);
   const backup = await page.evaluate(() => JSON.parse(localStorage.getItem("garden-before-blank-template:blenheim-garden")!));
   expect(backup.beds).toHaveLength(23);
+  await openPlannerTools(page);
   await page.locator('.gv-quickbar button[title^="Undo"]').click();
   await expect(page.locator(".plan-bed")).toHaveCount(23);
   await page.reload();
@@ -135,6 +137,7 @@ test("garden size edits retain physical geometry, reject clipping and undo", asy
   await dialog.getByRole("button", { name: "Apply size" }).click(); await expect(dialog.getByRole("alert")).toBeVisible();
   await page.screenshot({ path: info.outputPath("garden-size-validation.png") });
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await openPlannerTools(page);
   await page.locator('.gv-quickbar button[title^="Undo"]').click();
   expect(await page.locator(".garden-canvas").evaluate(el => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight])).toEqual([900, 1080]);
 });
@@ -149,6 +152,7 @@ test("catalogue has one scroll surface and pinned search while map dragging stay
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 40, y - 35, { steps: 5 }); await page.mouse.up();
   expect((await canvas.boundingBox())!.x - before.x).toBeCloseTo(-40, 0);
   expect((await canvas.boundingBox())!.y - before.y).toBeCloseTo(-35, 0);
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Plants$/ }) }).click();
   await page.getByRole("button", { name: "Expand drawing tools", exact: true }).click();
   await page.getByLabel(/Full plant catalogue/).check();
@@ -200,6 +204,7 @@ test("large PDF template renders in 3D and camera views fit its boundary", async
   await page.getByRole("button", { name: "Top", exact: true }).click();
   await page.screenshot({ path: info.outputPath("large-template-top.png") });
   await page.goto("/planner");
+  await openPlannerTools(page);
   await page.getByRole("button", { name: "3D", exact: true }).click();
   await expect(page.getByTestId("inline-3d-workspace")).toHaveAttribute("data-canvas-width", "3500");
   expect(errors).toEqual([]);
@@ -259,9 +264,11 @@ test("nested beds can be drawn, locked and removed without deleting their plants
   await gardenMenu(page);
   await page.getByRole("button", { name: "2023 PDF base template" }).click();
   const outer = page.locator(".plan-bed").filter({ has: page.locator(".gv-v4-bed-title", { hasText: /^Bed 1$/ }) });
-  const box = (await outer.boundingBox())!;
+  await openPlannerTools(page);
   await page.locator(".gv-rail").getByRole("button", { name: "Bed", exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   const current = (await outer.boundingBox())!;
+  const box = current;
   await page.mouse.move(current.x + box.width * .2, current.y + box.height * .25);
   await page.mouse.down();
   await page.mouse.move(current.x + box.width * .7, current.y + box.height * .75, { steps: 5 });
@@ -293,6 +300,7 @@ test("nested beds can be drawn, locked and removed without deleting their plants
   await expect(page.locator(".plan-bed")).toHaveCount(23);
   await expect(page.locator(".planting-row[data-crop=Raspberry]")).toHaveCount(3);
 
+  await openPlannerTools(page);
   await page.locator('.gv-quickbar button[title^="Undo"]').click();
   await pickBed("Bed 2 · raspberries");
   await page.keyboard.press("Delete");

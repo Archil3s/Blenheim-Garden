@@ -1,3 +1,4 @@
+import { openDetailedPlanner, openPlannerTools } from "./helpers/planner-tools";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { fixture } from "./helpers/fixture";
 
@@ -16,11 +17,12 @@ async function capture(page: Page, testInfo: TestInfo, name: string) {
 }
 
 async function openMore(page: Page, label: string) {
-  await page.locator(".gv-more summary").click();
+  await page.getByRole("button", { name: /^More/ }).click();
   await page.locator(".gv-more-panel").getByRole("button", { name: label, exact: true }).click();
 }
 
 async function selectTool(page: Page, label: string) {
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: new RegExp(`^${label}$`) }) }).click();
 }
 
@@ -69,6 +71,7 @@ test("garden fits; counts remain intact through selection and zoom", async ({ pa
   expect((await page.locator(".gv-selection-panel dl").boundingBox())!.height).toBeGreaterThan(70);
   await capture(page, testInfo, "selected-bed");
   await page.getByRole("button", { name: "Close inspector" }).click();
+  await openDetailedPlanner(page);
   for (let i = 0; i < 9; i++) await page.getByRole("button", { name: "Zoom in", exact: true }).click();
   expect(await page.locator(".planting-area-icons i").count()).toBeGreaterThan(50);
   await page.getByRole("button", { name: "Fit", exact: true }).click();
@@ -77,7 +80,8 @@ test("garden fits; counts remain intact through selection and zoom", async ({ pa
 });
 
 test("records, photos, rotation, Today and drawing tools remain reachable", async ({ page }, testInfo) => {
-  await page.getByRole("button", { name: "Today", exact: true }).click();
+  if (page.viewportSize()!.width <= 760) await openMore(page, "Today");
+  else await page.getByRole("button", { name: "Today", exact: true }).click();
   await expect(page.locator(".gv-season-drawer")).toBeVisible();
   await expect(page.locator(".gv-season-drawer")).toContainText("forecast");
   await capture(page, testInfo, "today");
@@ -116,12 +120,16 @@ test("expanded structure presets place, edit and flow into the live plan", async
   await selectTool(page, "Structures");
   await page.locator(".gv-structure-list > button").filter({ hasText: "Bent cattle panel arch" }).click();
   await expect(page.locator(".gv-structure-ready")).toContainText("Bent cattle panel arch");
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   const canvas = (await page.locator(".garden-canvas").boundingBox())!;
   await page.mouse.click(canvas.x + canvas.width * 0.3, canvas.y + canvas.height * 0.35);
   const arch = page.locator('.structure-object[data-kind="cattle-panel-arch"]');
   await expect(arch).toHaveCount(1);
+  if (!(await page.locator(".gv-context").isVisible())) await page.getByRole("button", { name: "Toggle inspector" }).click();
   await expect(page.locator(".gv-selection-hero h2")).toHaveText("Bent cattle panel arch");
-  await page.getByLabel("Rotation", { exact: true }).fill("90");
+  const rotation = page.getByLabel("Rotation (degrees)", { exact: true });
+  await rotation.fill("90");
+  await rotation.press("Enter");
   await expect(arch).toHaveCSS("transform", /matrix/);
   const live = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), liveKey) as { objects: Array<Record<string, unknown>> };
   expect(live.objects.some((object) => object.type === "structure" && object.kind === "cattle-panel-arch" && object.rotationDeg === 90)).toBeTruthy();
@@ -137,6 +145,7 @@ test("move, undo, redo, snap and named-garden isolation", async ({ page }) => {
   await page.mouse.up();
   const moved = await readPlan(page);
   expect(moved.objects).not.toEqual(original.objects);
+  await openPlannerTools(page);
   await page.locator('button[title^="Undo"]').click();
   expect((await readPlan(page)).objects).toEqual(original.objects);
   await page.locator('button[title^="Redo"]').click();

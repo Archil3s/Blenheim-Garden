@@ -1,3 +1,4 @@
+import { openDetailedPlanner } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -35,6 +36,7 @@ test("original plant images and scalable object artwork render without moving be
     ok: true, plan: fixture, gardens: [{ id: "blenheim-garden", name: "Blenheim Garden", year: 2026 }], beds: [], items: [], notes: [], harvests: [],
   } }));
   await page.goto("/planner");
+  await openDetailedPlanner(page);
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
   await expect(page.locator('.planting-area-icons [data-reference-art="STR"]').first()).toBeVisible();
   await expect(page.locator(".plan-bed")).toHaveCount(12);

@@ -1,3 +1,4 @@
+import { openDetailedPlanner } from "./helpers/planner-tools";
 import { expect, test, type Page } from "@playwright/test";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { readFileSync } from "node:fs";
@@ -101,7 +102,9 @@ async function boot(page: Page, plan = empty) {
 test("single pumpkin expands into a block with live counts, stable dragging, undo and reload", async ({ page }, info) => {
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
   await boot(page, { ...empty, rows: [seed] });
+  await openDetailedPlanner(page);
   await page.locator(".row-dots i").click();
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   const canvas = (await page.locator(".garden-canvas").boundingBox())!, scale = canvas.width / 900;
   const handle = (await page.getByRole("button", { name: "Resize planting block", exact: true }).boundingBox())!;
   const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
@@ -127,10 +130,12 @@ test("single pumpkin expands into a block with live counts, stable dragging, und
 
 test("square-foot cells repeat crop density and new-row previews stay stable when panels shift", async ({ page }, info) => {
   await boot(page);
+  await openDetailedPlanner(page);
   const rail = (label: string) => page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: new RegExp(`^${label}$`) }) });
   await rail("Plants").click();
   await page.locator('.gv-plant-list > button[data-crop="Carrot"]').click();
   await page.getByLabel("Planting mode", { exact: true }).selectOption("square-foot");
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   let canvas = (await page.locator(".garden-canvas").boundingBox())!, scale = canvas.width / 900;
   let x = canvas.x + 100 * scale, y = canvas.y + 500 * scale;
   await page.mouse.move(x, y); await page.mouse.down();
@@ -144,6 +149,7 @@ test("square-foot cells repeat crop density and new-row previews stay stable whe
   await page.locator('.gv-plant-list > button[data-crop="Pumpkin"]').click();
   await page.getByLabel("Planting mode", { exact: true }).selectOption("row");
   await page.getByLabel("Plant spacing (cm)").fill("90");
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   canvas = (await page.locator(".garden-canvas").boundingBox())!; scale = canvas.width / 900;
   x = canvas.x + 100 * scale; y = canvas.y + 750 * scale;
   await page.mouse.move(x, y); await page.mouse.down();
@@ -161,10 +167,12 @@ test("square-foot cells repeat crop density and new-row previews stay stable whe
 
 test("blocks draw in reverse, edit row gaps and preserve settings when duplicated", async ({ page }, info) => {
   await boot(page);
+  await openDetailedPlanner(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Rows$/ }) }).click();
   await page.locator('.gv-plant-list > button[data-crop="Pumpkin"]').click();
   await page.getByLabel("Planting mode", { exact: true }).selectOption("block");
   await page.getByLabel("Plant spacing (cm)").fill("90");
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   const canvas = (await page.locator(".garden-canvas").boundingBox())!, scale = canvas.width / 900;
   await page.mouse.move(canvas.x + 450 * scale, canvas.y + 600 * scale);
   await page.mouse.down();
@@ -173,10 +181,12 @@ test("blocks draw in reverse, edit row gaps and preserve settings when duplicate
   await page.mouse.up();
   await expect(page.locator(".planting-block .row-dots i")).toHaveCount(12);
   expect((await read(page)).rows[0]).toMatchObject({ x1: 180, y1: 420, x2: 450, y2: 420 });
+  if (!(await page.locator(".gv-context").isVisible())) await page.getByRole("button", { name: "Toggle inspector" }).click();
   await page.getByLabel("Between rows (cm)").fill("180");
   await expect(page.locator(".row-dots i")).toHaveCount(8);
   await page.locator('.gv-quickbar button[title^="Undo"]').click();
   await expect(page.locator(".row-dots i")).toHaveCount(12);
+  if (page.viewportSize()!.width <= 760 && await page.locator(".gv-context").isVisible()) await page.getByRole("button", { name: "Close inspector" }).click();
   await page.locator(".row-dots i").first().click();
   await page.locator(".gv-selection-panel").getByRole("button", { name: "Duplicate", exact: true }).click();
   await expect(page.locator(".planting-block")).toHaveCount(2);

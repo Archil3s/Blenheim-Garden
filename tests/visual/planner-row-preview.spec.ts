@@ -1,3 +1,4 @@
+import { openDetailedPlanner, openPlannerTools } from "./helpers/planner-tools";
 import { expect, test } from "@playwright/test";
 import { rowPlantCount, rowSymbolPositions } from "../../lib/garden/row-layout";
 import { rowPlants } from "../../lib/garden/plan-editing";
@@ -24,9 +25,11 @@ test("pumpkin icons and count grow during drag and remain after release", async 
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan: empty, gardens: [], body: "", beds: [], items: [], notes: [], harvests: [] } }));
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Rows$/ }) }).click();
   await page.locator('.gv-plant-list > button[data-crop="Pumpkin"]').click();
   await page.getByLabel("Plant spacing (cm)").fill("90");
+  if (page.viewportSize()!.width <= 760) await page.getByRole("button", { name: "Close inspector" }).click();
   const canvas = (await page.locator(".garden-canvas").boundingBox())!;
   const zoom = canvas.width / 900;
   const x = canvas.x + 100 * zoom, y = canvas.y + 560 * zoom;
@@ -60,6 +63,7 @@ test("touch drawing tools stay compact and expand on demand even on wide screens
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan: empty, gardens: [], body: "", beds: [], items: [], notes: [], harvests: [] } }));
   await page.goto("/planner");
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
+  await openPlannerTools(page);
   await page.locator(".gv-rail button").filter({ has: page.locator("small", { hasText: /^Plants$/ }) }).click();
   const panel = page.locator(".gv-context");
   const compact = (await panel.boundingBox())!;
@@ -79,6 +83,7 @@ test("Plants tool places a single plant or a row and existing rows show more tha
   plan.rows.push({ id: "long-row", crop: "Carrot", cropIcon: "", variety: "Nantes", spacingCm: 25, x1: 50, y1: 800, x2: 800, y2: 800, count: 31 });
   await page.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan, gardens: [], body: "", beds: [], items: [], notes: [], harvests: [] } }));
   await page.goto("/planner");
+  await openDetailedPlanner(page);
   await expect(page.locator(".gv-save")).toHaveText("Saved ✓");
   await expect(page.locator('.planting-row[data-crop="Carrot"] .row-dots i')).toHaveCount(31);
   const chooseTomato = async () => {

@@ -704,3 +704,15 @@ ESLint reported two existing icon-gallery warnings. User feedback is pending.
 - Bed season results compare current plan dates with recorded sowing, transplanting and first harvest. They include dated seasonal yields and photos from bed, crop and harvest attachments. Historical crops retain their actual records even if their planned dates are absent.
 - Records and media use the selected garden for reads and protected writes. The end-to-end scenario tests two named gardens, denied cross-garden reads, a real isolated photo upload and preview, date recovery, seasonal filtering and a photo taken across the NZ season boundary. Screenshots are captured as `review-recovery.png` and `season-results.png`.
 - User feedback pending.
+
+## Production audit AD-01 — 9 December 2026
+- Restored Today within the More menu on narrow screens, using the existing menu styling and calendar drawer. The desktop title-bar entry remains unchanged. Before: the phone records scenario could not locate Today. After: the Today drawer opened successfully in all four standard viewport projects and screenshots were reviewed. User feedback pending.
+
+## Production audit AD-02 — 9 December 2026
+- Expanded narrow-screen catalogue now pins its switcher and search while scrolling; compact browsing remains unchanged. Before screenshot showed only crop entries with no search; after screenshots show the search above the scrolling list. Catalogue browser test passed all four standard viewports. User feedback pending.
+
+## Production audit AD-03 — 9 December 2026
+- Restored compact mobile drawing catalogue height without changing expanded or normal browse mode. Before: compact and expanded panels occupied the same height. After: four viewport screenshots reviewed and compact/expanded plus pinned catalogue tests passed 8/8. User feedback pending.
+
+## Production audit AD-04 — 9 December 2026
+- Removed fixed-distance fog from the unified 3D garden to keep measured beds and structures visible when fitted to a narrow screen. Desktop rendering reviewed; final phone screenshot and CI verification pending.

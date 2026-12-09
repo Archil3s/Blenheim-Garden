@@ -166,7 +166,9 @@
 }
 .gv-app .gv-more[data-open="true"] > .gv-more-trigger { background: #edf4ee; color: #245c46; }
 .gv-app .gv-more-panel { max-height: min(78dvh, 610px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.gv-app .gv-more-panel .planner-narrow-today { display: none; }
 @media (max-width: 760px) {
+  .gv-app .gv-more-panel .planner-narrow-today { display: flex; }
   /* Secondary title tabs are in the More dropdown or in the reports menu.
      Keeping all seven titlebar buttons visible pushed More off screen. */
   .gv-app .gv-primary-nav > .planner-report-tab,

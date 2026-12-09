@@ -1,3 +1,4 @@
+import { openPlannerTools } from "./helpers/planner-tools";
 import { expect, test, type Page } from "@playwright/test";
 import type { PlannerPlan } from "../../lib/garden/planner-plan";
 import { areaPlants, deletePlanSelection, duplicatePlanSelection, movePlanSelection, rowPlants, validateEditorPlan } from "../../lib/garden/plan-editing";
@@ -129,6 +130,7 @@ test("inline 3D keyboard history and save stay within the active editor", async 
   await context.route("**/api/**", (route) => route.fulfill({ json: { ok: true, plan: fixture, gardens: [{ id: "blenheim-garden", name: "Test garden", year: 2026 }], beds: [], items: [] } }));
   await page.addInitScript((plan) => localStorage.setItem("blenheim-garden-live-plan", JSON.stringify(plan)), fixture);
   await page.goto("/planner");
+  await openPlannerTools(page);
   await page.getByRole("button", { name: "3D", exact: true }).click();
   const canvas = page.locator('[aria-label="Interactive 3D garden workspace"] canvas');
   await expect(canvas).toBeVisible();
