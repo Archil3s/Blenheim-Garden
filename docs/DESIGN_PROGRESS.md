@@ -713,3 +713,6 @@ ESLint reported two existing icon-gallery warnings. User feedback is pending.
 
 ## Production audit AD-03 — 9 December 2026
 - Restored compact mobile drawing catalogue height without changing expanded or normal browse mode. Before: compact and expanded panels occupied the same height. After: four viewport screenshots reviewed and compact/expanded plus pinned catalogue tests passed 8/8. User feedback pending.
+
+## Production audit AD-04 — 9 December 2026
+- Removed fixed-distance fog from the unified 3D garden to keep measured beds and structures visible when fitted to a narrow screen. Desktop rendering reviewed; final phone screenshot and CI verification pending.

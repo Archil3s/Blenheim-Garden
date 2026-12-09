@@ -544,7 +544,6 @@ export function Garden3DUnified({ plan: suppliedPlan }: { plan?: PlannerPlan }) 
     const useLegacyScenery = demoRef.current || !planRef.current.canvas;
     const scenery = runtime.scene.getObjectByName("legacy-ground");
     if (scenery) scenery.visible = useLegacyScenery;
-    runtime.scene.fog = useLegacyScenery ? new THREE.Fog(0xd6e7d5, 23, 40) : null;
     runtime.renderer.render(runtime.scene, runtime.camera);
   }, []);
 
@@ -618,7 +617,8 @@ export function Garden3DUnified({ plan: suppliedPlan }: { plan?: PlannerPlan }) 
     const scene = new THREE.Scene();
     const sky = skyTexture();
     scene.background = sky ?? new THREE.Color(0xcbeaf0);
-    scene.fog = planRef.current.canvas ? null : new THREE.Fog(0xd6e7d5, 23, 40);
+    // Measured plans must remain legible at any fitted camera distance, including narrow screens.
+    scene.fog = null;
     scene.add(new THREE.HemisphereLight(0xfffdf1, 0x6d7347, 1.72));
 
     const sun = new THREE.DirectionalLight(0xffdda2, mobile ? 1.75 : 2.55);
